@@ -10,9 +10,10 @@ import { Contact } from "../types";
 interface InfoPanelProps {
   activeChat: Contact;
   setShowInfo: (value: boolean) => void;
+  onlineUsers: string[];
 }
 
-const InfoPanel: React.FC<InfoPanelProps> = ({ activeChat, setShowInfo }) => {
+const InfoPanel: React.FC<InfoPanelProps> = ({ activeChat, setShowInfo, onlineUsers }) => {
   return (
     <div className="fixed inset-0 lg:relative lg:inset-auto z-[60] lg:z-0 flex justify-end">
       {/* Backdrop for mobile */}

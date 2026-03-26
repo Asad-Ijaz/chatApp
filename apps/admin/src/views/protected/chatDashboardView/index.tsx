@@ -260,7 +260,7 @@ const ChatSystemView = () => {
 
       {/* 3. Info Sidebar (Conditionally Visible) */}
       {showInfo && activeChat && (
-        <InfoPanel activeChat={activeChat} setShowInfo={setShowInfo} />
+        <InfoPanel activeChat={activeChat} setShowInfo={setShowInfo} onlineUsers={onlineUsers} />
       )}
 
       {/* Global Styles */}
