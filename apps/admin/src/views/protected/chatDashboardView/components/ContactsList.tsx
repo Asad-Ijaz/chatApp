@@ -53,7 +53,7 @@ const ContactsList: React.FC<ContactsListProps> = ({
             </Typography>
           </div>
           <Button
-            variant="ghost"
+           
             size="icon"
             onClick={onClose}
             className="rounded-full hover:bg-white/10 text-white size-10 transition-colors"

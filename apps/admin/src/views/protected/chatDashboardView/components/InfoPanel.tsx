@@ -26,7 +26,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({ activeChat, setShowInfo }) => {
         {/* Close Button */}
         <div className="w-full flex justify-end p-4">
           <Button
-            variant="ghost"
+            
             size="icon"
             className="size-9 lg:size-10 rounded-full hover:bg-white/5"
             onClick={() => setShowInfo(false)}
