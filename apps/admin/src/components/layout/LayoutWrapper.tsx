@@ -41,7 +41,7 @@ const LayoutWrapper = ({ children }: LayoutWrapperProps) => {
     );
   }
 
-  const isPublicRoute = pathname === "/sign-in";
+  const isPublicRoute = pathname === "/";
 
   // If we're on the sign-in page, always show auth layout
   if (isPublicRoute) {
