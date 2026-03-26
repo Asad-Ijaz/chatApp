@@ -1,0 +1,299 @@
+/* ── Root ───────────────────────────────────────────────────────────────── */
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 28px 24px;
+  border-radius: 16px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  width: 100%;
+  max-width: 520px;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.root.listening {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+.root.error {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+/* ── Visualizer ─────────────────────────────────────────────────────────── */
+.visualizer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #f3f4f6;
+  color: #6b7280;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.listening .visualizer {
+  background: #eff6ff;
+  color: #3b82f6;
+}
+
+.error .visualizer {
+  background: #fef2f2;
+  color: #ef4444;
+}
+
+/* ── Animated waveform ──────────────────────────────────────────────────── */
+.waveform {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 28px;
+}
+
+.bar {
+  display: block;
+  width: 3px;
+  border-radius: 2px;
+  background: #3b82f6;
+  animation: wave 0.8s ease-in-out infinite alternate;
+}
+
+.bar:nth-child(1) { height: 8px;  animation-delay: 0.0s; }
+.bar:nth-child(2) { height: 18px; animation-delay: 0.1s; }
+.bar:nth-child(3) { height: 26px; animation-delay: 0.2s; }
+.bar:nth-child(4) { height: 18px; animation-delay: 0.3s; }
+.bar:nth-child(5) { height: 8px;  animation-delay: 0.4s; }
+
+@keyframes wave {
+  from { transform: scaleY(0.4); opacity: 0.6; }
+  to   { transform: scaleY(1.0); opacity: 1.0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar { animation: none; height: 16px; }
+}
+
+/* ── Status label ───────────────────────────────────────────────────────── */
+.statusLabel {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #9ca3af;
+  text-transform: uppercase;
+  transition: color 0.2s ease;
+}
+
+.listening .statusLabel { color: #3b82f6; }
+.error     .statusLabel { color: #ef4444; }
+
+/* ── Transcript ─────────────────────────────────────────────────────────── */
+.transcriptWrapper {
+  position: relative;
+  width: 100%;
+}
+
+.transcript {
+  width: 100%;
+  min-height: 100px;
+  max-height: 220px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #111827;
+  resize: vertical;
+  box-sizing: border-box;
+  outline: none;
+  font-family: inherit;
+  overflow-y: auto;
+  transition: border-color 0.2s ease;
+}
+
+.transcript:focus {
+  border-color: #3b82f6;
+  background: #ffffff;
+}
+
+.transcriptReadOnly {
+  cursor: default;
+}
+
+.placeholder {
+  color: #9ca3af;
+}
+
+.interim {
+  color: #9ca3af;
+  font-style: italic;
+}
+
+.interimBadge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #6b7280;
+  background: #f3f4f6;
+  padding: 2px 8px;
+  border-radius: 20px;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+
+/* ── Error message ──────────────────────────────────────────────────────── */
+.error-msg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 13px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* ── Controls ───────────────────────────────────────────────────────────── */
+.controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease, opacity 0.15s ease, transform 0.1s ease;
+  white-space: nowrap;
+}
+
+.btn:active { transform: scale(0.97); }
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btnPrimary {
+  background: #3b82f6;
+  color: #ffffff;
+}
+
+.btnPrimary:hover:not(:disabled) { background: #2563eb; }
+
+.btnStop {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+.btnStop:hover:not(:disabled) { background: #dc2626; }
+
+.btnGhost {
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #e5e7eb;
+}
+
+.btnGhost:hover:not(:disabled) { background: #e5e7eb; }
+
+/* ── Unsupported state ──────────────────────────────────────────────────── */
+.unsupported {
+  gap: 10px;
+  padding: 32px 24px;
+  text-align: center;
+}
+
+.unsupportedIcon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #fef2f2;
+  color: #ef4444;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.unsupportedText {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: #111827;
+}
+
+.unsupportedHint {
+  margin: 0;
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+/* ── Dark mode ──────────────────────────────────────────────────────────── */
+@media (prefers-color-scheme: dark) {
+  .root {
+    background: #111827;
+    border-color: #374151;
+    color: #f9fafb;
+  }
+
+  .root.listening { border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(96,165,250,0.15); }
+  .root.error     { border-color: #f87171; }
+
+  .visualizer    { background: #1f2937; color: #9ca3af; }
+  .listening .visualizer { background: #1e3a5f; color: #60a5fa; }
+  .error     .visualizer { background: #3b1f1f; color: #f87171; }
+
+  .listening .statusLabel { color: #60a5fa; }
+  .error     .statusLabel { color: #f87171; }
+
+  .transcript {
+    background: #1f2937;
+    border-color: #374151;
+    color: #f9fafb;
+  }
+
+  .transcript:focus {
+    border-color: #60a5fa;
+    background: #1f2937;
+  }
+
+  .interim        { color: #6b7280; }
+  .placeholder    { color: #6b7280; }
+  .interimBadge   { background: #1f2937; color: #9ca3af; }
+  .statusLabel    { color: #6b7280; }
+
+  .btnGhost {
+    background: #1f2937;
+    color: #f9fafb;
+    border-color: #374151;
+  }
+
+  .btnGhost:hover:not(:disabled) { background: #374151; }
+
+  .unsupportedText { color: #f9fafb; }
+}

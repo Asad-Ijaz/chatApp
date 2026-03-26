@@ -1,0 +1,303 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+/* Additional styles from @repo/ui/styles.css */
+:root {
+    --font-acorn: var(--font-acorn);
+    --font-ttCommons: var(--font-ttCommons);
+  }
+  @layer utilities {
+  /* Custom shadow utility class */
+  .shadow-subscription-card {
+    box-shadow: 0px 30px 80px 0px #00000008;
+  }
+  .font-ttCommons{
+    font-family: var(--font-ttCommons);
+  }
+  .font-acorn{
+    font-family: var(--font-acorn);
+  }
+
+  
+  .ql-editor ul {
+    list-style-type: disc !important;
+    padding-left: 1.5rem !important;
+    display: block !important;
+  }
+  
+  .ql-editor ol {
+    list-style-type: decimal !important;
+    padding-left: 1.5rem !important;
+    display: block !important;
+  }
+  
+ 
+  .qlsnowEditor .ql-editor li {
+    padding-left: 1.5em;
+    list-style-type: unset !important;
+    position: relative;
+  }  
+  /* Remove default internal borders from Quill */
+.ql-toolbar.ql-snow,
+.ql-container.ql-snow {
+  border: none !important;
+}
+
+/* Optional: Add a subtle separator between toolbar and editor */
+.ql-toolbar.ql-snow {
+  border-bottom: 1px solid #8D8D8B !important; /* matches border-input */
+}
+.ql-editor.ql-blank::before {
+   color:#8D8D8B !important;
+  font-weight: 700 !important;
+}
+/* Target lists inside your custom wrapper */
+.prose-lists ul {
+  list-style-type: disc !important;
+  margin-left: 1.25rem !important;
+  display: block !important;
+}
+
+.prose-lists ol {
+  list-style-type: decimal !important;
+  margin-left: 1.25rem !important;
+  display: block !important;
+}
+
+.prose-lists li {
+  display: list-item !important;
+  margin-bottom: 0.25rem;
+}
+.custom-scroll {
+  scrollbar-width: thin !important;
+  scrollbar-color: #000 transparent !important;
+}
+.custom-scroll::-webkit-scrollbar {
+  width: "6px";
+  height: "6px";
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background-color: #d4d4d45a;
+  border-radius: "10px";
+}
+.custom-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scroll-rtl {
+  scrollbar-width: thin !important;
+  scrollbar-color: #000 transparent !important;
+  direction: rtl;
+}
+.custom-scroll-rtl::-webkit-scrollbar {
+  width: "6px";
+  height: "6px";
+}
+.custom-scroll-rtl::-webkit-scrollbar-thumb {
+  background-color: #d4d4d45a;
+  border-radius: "10px";
+}
+.custom-scroll-rtl::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Blog content styles - ensure HTML headings, lists, etc. render properly */
+.blog-content h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+  line-height: 1.2;
+}
+.blog-content h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-top: 1.25rem;
+  margin-bottom: 0.625rem;
+  line-height: 1.3;
+}
+.blog-content h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  line-height: 1.4;
+}
+.blog-content h4 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin-top: 0.75rem;
+  margin-bottom: 0.375rem;
+  line-height: 1.4;
+}
+.blog-content p {
+  /* margin-bottom: 0.75rem; */
+  line-height: 1.7;
+}
+.blog-content ul {
+  list-style-type: disc !important;
+  padding-left: 1.5rem !important;
+  margin-bottom: 0.75rem;
+  display: block !important;
+  color:#000;
+}
+.blog-content ol {
+  list-style-type: decimal !important;
+  padding-left: 1.5rem !important;
+  margin-bottom: 0.75rem;
+  display: block !important;
+  color:#000;
+}
+.blog-content li {
+  display: list-item !important;
+  margin-bottom: 0.25rem;
+  line-height: 1.7;
+  color: #000;
+}
+.blog-content ul li::marker,
+.blog-content ol li::marker {
+  color: #000 !important;
+}
+.blog-content strong {
+  font-weight: 700;
+}
+.blog-content em {
+  font-style: italic;
+}
+.blog-content blockquote {
+  border-left: 4px solid #FEB5DF;
+  padding-left: 1rem;
+  margin: 1rem 0;
+  font-style: italic;
+  color: #616161;
+}
+
+
+/* FIX SIZE LABEL DISPLAY */
+
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value="12px"]::before { content: "12"; }
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value="14px"]::before { content: "14"; }
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value="16px"]::before { content: "16"; }
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value="18px"]::before { content: "18"; }
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value="20px"]::before { content: "20"; }
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value="24px"]::before { content: "24"; }
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value="28px"]::before { content: "28"; }
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value="32px"]::before { content: "32"; }
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value="36px"]::before { content: "36"; }
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value="48px"]::before { content: "48"; }
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value="60px"]::before { content: "60"; }
+.ql-snow .ql-picker.ql-size .ql-picker-item[data-value="72px"]::before { content: "72"; }
+
+/* TOP LABEL */
+
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value="12px"]::before { content: "12"; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value="14px"]::before { content: "14"; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value="16px"]::before { content: "16"; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value="18px"]::before { content: "18"; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value="20px"]::before { content: "20"; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value="24px"]::before { content: "24"; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value="28px"]::before { content: "28"; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value="32px"]::before { content: "32"; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value="36px"]::before { content: "36"; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value="48px"]::before { content: "48"; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value="60px"]::before { content: "60"; }
+.ql-snow .ql-picker.ql-size .ql-picker-label[data-value="72px"]::before { content: "72"; }
+
+/* FIX LINE HEIGHT LABEL DISPLAY */
+.ql-snow .ql-picker.ql-lineHeight .ql-picker-item::before { content: "Normal"; }
+.ql-snow .ql-picker.ql-lineHeight .ql-picker-item[data-value="1.0"]::before { content: "1.0"; }
+.ql-snow .ql-picker.ql-lineHeight .ql-picker-item[data-value="1.2"]::before { content: "1.2"; }
+.ql-snow .ql-picker.ql-lineHeight .ql-picker-item[data-value="1.5"]::before { content: "1.5"; }
+.ql-snow .ql-picker.ql-lineHeight .ql-picker-item[data-value="1.75"]::before { content: "1.75"; }
+.ql-snow .ql-picker.ql-lineHeight .ql-picker-item[data-value="2.0"]::before { content: "2.0"; }
+.ql-snow .ql-picker.ql-lineHeight .ql-picker-item[data-value="2.5"]::before { content: "2.5"; }
+.ql-snow .ql-picker.ql-lineHeight .ql-picker-item[data-value="3.0"]::before { content: "3.0"; }
+
+/* TOP LABEL FOR LINE HEIGHT */
+.ql-snow .ql-picker.ql-lineHeight .ql-picker-label::before { content: "Line Height"; }
+.ql-snow .ql-picker.ql-lineHeight .ql-picker-label[data-value="1.0"]::before { content: "1.0"; }
+.ql-snow .ql-picker.ql-lineHeight .ql-picker-label[data-value="1.2"]::before { content: "1.2"; }
+.ql-snow .ql-picker.ql-lineHeight .ql-picker-label[data-value="1.5"]::before { content: "1.5"; }
+.ql-snow .ql-picker.ql-lineHeight .ql-picker-label[data-value="1.75"]::before { content: "1.75"; }
+.ql-snow .ql-picker.ql-lineHeight .ql-picker-label[data-value="2.0"]::before { content: "2.0"; }
+.ql-snow .ql-picker.ql-lineHeight .ql-picker-label[data-value="2.5"]::before { content: "2.5"; }
+.ql-snow .ql-picker.ql-lineHeight .ql-picker-label[data-value="3.0"]::before { content: "3.0"; }
+
+/* ADD ICON FOR LINE HEIGHT DROPDOWN MANUALLY IF NEEDED */
+.ql-snow .ql-picker.ql-lineHeight {
+  width: 95px !important;
+}
+
+
+.ql-picker-options {
+  z-index: 1000;
+}
+/* /// */
+.ql-editor {
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+
+
+/* @keyframes bounceSettle {
+  0%   { transform: scale(0.82); }
+  40%  { transform: scale(1.13); }
+  62%  { transform: scale(0.95); }
+  78%  { transform: scale(1.05); }
+  90%  { transform: scale(0.99); }
+  100% { transform: scale(1.00); }
+}
+/* @keyframes hueShift {
+  0%,100% { filter: hue-rotate(0deg)  saturate(1.3) drop-shadow(0 8px 20px rgba(0,0,0,.2)); }
+  50%     { filter: hue-rotate(55deg) saturate(1.6) drop-shadow(0 12px 28px rgba(0,0,0,.25)); }
+} */
+/* .settle {
+  animation:
+    bounceSettle 0.65s cubic-bezier(.34,1.4,.64,1) forwards,
+    hueShift     5s   linear                        infinite;
+}
+@keyframes labelFade {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.lbl-fade { animation: labelFade 0.25s ease forwards; } */
+/* Vertical "Pop" when the icon settles */
+@keyframes topPartPop {
+  0% { transform: translateY(10px) scale(0.9); }
+  60% { transform: translateY(-5px) scale(1.05); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes bottomPartPop {
+  0% { transform: translateY(-10px) scale(0.9); }
+  60% { transform: translateY(5px) scale(1.05); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+.animate-top {
+  animation: topPartPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  transform-origin: bottom center;
+}
+
+.animate-bottom {
+  animation: bottomPartPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  transform-origin: top center;
+}
+
+.hue-shimmer {
+  animation: hueShift 4s linear infinite;
+}
+
+@keyframes hueShift {
+  0%, 100% { filter: hue-rotate(0deg) saturate(1.2); }
+  50% { filter: hue-rotate(20deg) saturate(1.5); }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+}
