@@ -1,19 +1,24 @@
 "use client";
 
 import { ReactNode, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import AuthLayout from "../shared/Layout/authLayout";
 // import DashboardLayout from "@repo//ui/src/components/shared/dashboardLayout";
-import {
-  Home,
-  Users,
-  HelpCircle,
-  BookOpen,
-  FileBarChart,
-  LogOut,
-} from "lucide-react";
 
-import ChatSystemView from "../../views/protected/chatDashboardView";
+/** VideoSDK/socket.io need `window`/`self`; must not load on the server (Vercel SSR). */
+const ChatSystemView = dynamic(
+  () => import("../../views/protected/chatDashboardView"),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        style={{ minHeight: "100vh", backgroundColor: "#0F0F12" }}
+        className="animate-pulse"
+      />
+    ),
+  },
+);
 
 interface LayoutWrapperProps {
   children: ReactNode;
