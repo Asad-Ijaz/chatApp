@@ -74,7 +74,7 @@ const Sidebar: React.FC<SidebarProps> = ({
       )}
     >
       {/* Top Banner / Search */}
-      <div className="p-6 pb-2 space-y-6">
+      <div className="p-6 pb-2 space-y-6 pt-10">
         <div className="flex items-center justify-between">
           {!isCollapsed && (
             <Typography variant="TSemibold24" className="text-white font-acorn tracking-tight">
@@ -247,7 +247,7 @@ const Sidebar: React.FC<SidebarProps> = ({
             })
           ) : (
             !isCollapsed && (
-              <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
+              <div className="flex flex-col items-center justify-center py-5 px-6 text-center">
                 <div className="size-16 rounded-3xl bg-white/5 flex items-center justify-center mb-4 border border-white/5">
                   <UserIcon className="size-8 text-gray-600" />
                 </div>

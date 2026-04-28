@@ -18,22 +18,45 @@ apiClient.interceptors.request.use(
   },
   (error) => {
     return Promise.reject(error);
-  }
+  },
 );
+
+function isUnauthorizedSessionPayload(error: {
+  response?: {
+    status?: number;
+    data?: { status?: unknown; message?: unknown };
+  };
+}): boolean {
+  const http = error?.response?.status;
+  if (http !== 403) return false;
+  const data = error?.response?.data;
+  if ((data?.status as number | undefined) !== 403) return false;
+  const msg = typeof data?.message === "string" ? data.message.trim() : "";
+  // ecommerce-backend auth `tokenErrorResponse`: only logout on real JWT/session rejects
+  const authSessionMessages =
+    /^authorization\b/i.test(msg) ||
+    /token is missing$/i.test(msg) ||
+    /invalid\s+or\s+expired\s+token/i.test(msg) ||
+    /invalid\s+token\s+and\s+user/i.test(msg);
+  return authSessionMessages;
+}
 
 apiClient.interceptors.response.use(
   (response: any) => {
     const persistData = AuthController.getSession();
     console.log(response, persistData, "what is data");
-    if (persistData?.accessToken) {
-      if (response?.data?.error?.message.includes("jwt expired")) {
-        AuthController.logout();
-      } else {
-        return response;
-      }
-    } else {
+    if (!persistData?.accessToken) {
       return response;
     }
+    const expiryMsg =
+      typeof response?.data?.error?.message === "string"
+        ? response.data.error.message
+        : "";
+    if (expiryMsg.includes("jwt expired")) {
+      AuthController.logout();
+      return Promise.reject(new Error("Session expired"));
+    }
+    return response;
   },
   (error) => {
     console.error("❌ Response Error:", {
@@ -42,25 +65,15 @@ apiClient.interceptors.response.use(
       config: error?.config,
     });
 
-    // Check for 403 status in both HTTP status and response data
-
-    const dataStatus = error?.response?.data?.status;
-    const is403 = dataStatus === 403;
-
-    console.log("Status check:", { dataStatus, is403 });
-
-    if (is403) {
-      // Use setTimeout to ensure logout happens after current execution context
-      // This is especially important on page refresh
+    if (isUnauthorizedSessionPayload(error)) {
       setTimeout(() => {
         AuthController.logout();
-        // Force page reload to ensure clean state on refresh
         if (typeof window !== "undefined") {
-          window.location.href = "/login";
+          window.location.href = "/sign-in";
         }
       }, 0);
     }
 
     return Promise.reject(error);
-  }
+  },
 );

@@ -53,6 +53,7 @@ interface ChatWindowProps {
   onBack?: () => void;
   isMobileActive: boolean;
   onSTTClick: () => void;
+  onVideoClick?: () => void;
 }
 
 const ChatWindow: React.FC<ChatWindowProps> = ({
@@ -71,6 +72,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
   conversationLoading,
   onlineUsers,
   onSTTClick,
+  onVideoClick,
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -205,7 +207,10 @@ const ChatWindow: React.FC<ChatWindowProps> = ({
           </Button>
           <Button
             size="icon"
+            type="button"
             className="size-9 lg:size-10 rounded-full hover:bg-white/5 hidden lg:inline-flex text-gray-400"
+            onClick={onVideoClick}
+            title="Video call"
           >
             <Video className="size-4" />
           </Button>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import { contacts as allContacts, initialMessages } from "./constants";
 import { Message, Contact } from "./types";
 import Sidebar from "./components/Sidebar";
@@ -17,6 +17,35 @@ import { useChat } from "../../../lib/hooks/chatHook";
 // import { SpeechToText } from "./files";
 import { SpeechToText } from "../../../components/speech";
 import { X, Mic } from "lucide-react";
+import { socket } from "../../../lib/config/socket";
+import VideoController from "../../../lib/controllers/videoController";
+import { useVideoCallSignaling } from "../../../lib/hooks/useVideoCallSignaling";
+import VideoCallOverlay, {
+  SessionPayload,
+} from "./components/VideoCallOverlay";
+import {
+  OutgoingVideoRingPanel,
+  IncomingVideoRingPanel,
+} from "./components/VideoCallRingPanels";
+
+type VideoPeerRef = { _id: string; name: string };
+
+type VideoUIMode =
+  | { mode: "idle" }
+  | {
+      mode: "outgoing";
+      callId: string;
+      peer: VideoPeerRef;
+      session: SessionPayload;
+    }
+  | {
+      mode: "incoming";
+      callId: string;
+      fromUserId: string;
+      fromName: string;
+      meetingId: string;
+    }
+  | { mode: "active"; peer: VideoPeerRef; session: SessionPayload };
 const ChatSystemView = () => {
   const { user } = useAuth();
   const { isLoading: usersLoading, users } = useUsers({ page: 1, limit: 10 });
@@ -43,6 +72,164 @@ const ChatSystemView = () => {
   const [isMobileChatActive, setIsMobileChatActive] = useState(false);
   const [showContactsList, setShowContactsList] = useState(false);
   const [isSTTActive, setIsSTTActive] = useState(false);
+  const [videoUi, setVideoUi] = useState<VideoUIMode>({ mode: "idle" });
+  const [outboundDialBusy, setOutboundDialBusy] = useState(false);
+  const [acceptBusy, setAcceptBusy] = useState(false);
+  const videoUiRef = React.useRef(videoUi);
+  const dialCancelRef = React.useRef(false);
+  const outboundDialBusyRef = React.useRef(false);
+
+  React.useEffect(() => {
+    videoUiRef.current = videoUi;
+  }, [videoUi]);
+
+  React.useEffect(() => {
+    outboundDialBusyRef.current = outboundDialBusy;
+  }, [outboundDialBusy]);
+
+  useVideoCallSignaling({
+    onIncoming: ({ callId, fromUserId, fromUserName, meetingId }) => {
+      setVideoUi((v) => {
+        if (v.mode === "active" || v.mode === "outgoing") return v;
+        if (outboundDialBusyRef.current) return v;
+        return {
+          mode: "incoming",
+          callId,
+          fromUserId,
+          fromName: fromUserName,
+          meetingId,
+        };
+      });
+    },
+    onAccepted: ({ callId }) => {
+      setVideoUi((v) => {
+        if (v.mode !== "outgoing" || v.callId !== callId) return v;
+        return {
+          mode: "active",
+          peer: v.peer,
+          session: v.session,
+        };
+      });
+    },
+    onRejected: ({ callId }) => {
+      setVideoUi((v) =>
+        v.mode === "outgoing" && v.callId === callId ? { mode: "idle" } : v,
+      );
+    },
+    onCancelled: ({ callId }) => {
+      setVideoUi((v) =>
+        v.mode === "incoming" && v.callId === callId ? { mode: "idle" } : v,
+      );
+    },
+  });
+
+  const cancelVideoRinging = useCallback(() => {
+    dialCancelRef.current = true;
+    setOutboundDialBusy(false);
+    setVideoUi((v) => {
+      if (v.mode === "outgoing") {
+        socket.emit("video_call_cancel", {
+          targetUserId: v.peer._id,
+          callId: v.callId,
+        });
+      }
+      return { mode: "idle" };
+    });
+  }, []);
+
+  const startOutboundVideoCall = useCallback(async () => {
+    if (!activeChat?._id || !user?.id) return;
+    const currentUi = videoUiRef.current;
+    if (currentUi.mode !== "idle" || outboundDialBusy) return;
+
+    const peerRef: VideoPeerRef = {
+      _id: String(activeChat._id),
+      name: activeChat.name || "Contact",
+    };
+
+    dialCancelRef.current = false;
+    setOutboundDialBusy(true);
+
+    try {
+      const res = (await VideoController.createMeetingSession(peerRef._id)) as {
+        data?: SessionPayload;
+      };
+
+      const data = res?.data;
+      if (dialCancelRef.current || !data?.token || !data?.meetingId) {
+        return;
+      }
+
+      const callId = crypto.randomUUID();
+      socket.emit("video_call_invite", {
+        targetUserId: peerRef._id,
+        callId,
+        fromUserId: String(user.id),
+        fromUserName: user.name || "User",
+        meetingId: data.meetingId,
+      });
+
+      setVideoUi({
+        mode: "outgoing",
+        callId,
+        peer: peerRef,
+        session: data,
+      });
+    } catch {
+      console.error("Failed to prepare video invite");
+    } finally {
+      setOutboundDialBusy(false);
+    }
+  }, [
+    activeChat?._id,
+    activeChat?.name,
+    user?.id,
+    user?.name,
+    outboundDialBusy,
+  ]);
+
+  const declineIncomingVideo = useCallback(() => {
+    setVideoUi((v) => {
+      if (v.mode !== "incoming") return v;
+      socket.emit("video_call_reject", {
+        callerUserId: v.fromUserId,
+        callId: v.callId,
+      });
+      return { mode: "idle" };
+    });
+  }, []);
+
+  const acceptIncomingVideo = useCallback(async () => {
+    const incoming = videoUiRef.current;
+    if (incoming.mode !== "incoming") return;
+    setAcceptBusy(true);
+    try {
+      const res = (await VideoController.createMeetingSession(
+        incoming.fromUserId,
+      )) as { data?: SessionPayload };
+      const data = res?.data;
+      if (!data?.token || !data?.meetingId) {
+        throw new Error("session");
+      }
+      socket.emit("video_call_accept", {
+        callerUserId: incoming.fromUserId,
+        callId: incoming.callId,
+      });
+      setVideoUi({
+        mode: "active",
+        peer: { _id: incoming.fromUserId, name: incoming.fromName },
+        session: data,
+      });
+    } catch {
+      console.error("Accept video failed");
+    } finally {
+      setAcceptBusy(false);
+    }
+  }, []);
+
+  const endActiveVideoCall = useCallback(() => {
+    setVideoUi({ mode: "idle" });
+  }, []);
 
   // Mark active chat as read only when we receive unread messages from the other user
   React.useEffect(() => {
@@ -157,6 +344,36 @@ const ChatSystemView = () => {
           </div>
         )}
 
+        {(outboundDialBusy || videoUi.mode === "outgoing") && activeChat && (
+          <OutgoingVideoRingPanel
+            peerName={
+              videoUi.mode === "outgoing"
+                ? videoUi.peer.name
+                : activeChat.name || "Contact"
+            }
+            isStarting={outboundDialBusy}
+            onCancel={cancelVideoRinging}
+          />
+        )}
+
+        {videoUi.mode === "incoming" && (
+          <IncomingVideoRingPanel
+            callerName={videoUi.fromName}
+            onAccept={() => void acceptIncomingVideo()}
+            onDecline={declineIncomingVideo}
+            isConnecting={acceptBusy}
+          />
+        )}
+
+        {videoUi.mode === "active" && (
+          <VideoCallOverlay
+            session={videoUi.session}
+            onClose={endActiveVideoCall}
+            peerDisplayName={videoUi.peer.name}
+            localDisplayName={user?.name || "You"}
+          />
+        )}
+
         {isSTTActive && (
           <div className="absolute inset-0 z-[100] flex items-center justify-center p-6 lg:p-12 animate-in fade-in duration-300 pointer-events-none">
             {/* STT Card */}
@@ -222,6 +439,7 @@ const ChatSystemView = () => {
             currentUserId={user?.id}
             onlineUsers={onlineUsers}
             onSTTClick={() => setIsSTTActive(true)}
+            onVideoClick={() => void startOutboundVideoCall()}
           />
         ) : (
           <div className="flex-1 flex h-full items-center justify-center flex-col gap-6 p-10 text-center animate-in fade-in duration-700 bg-[url('https://www.transparenttextures.com/patterns/black-orchid.png')] bg-fixed">
@@ -260,7 +478,11 @@ const ChatSystemView = () => {
 
       {/* 3. Info Sidebar (Conditionally Visible) */}
       {showInfo && activeChat && (
-        <InfoPanel activeChat={activeChat} setShowInfo={setShowInfo} onlineUsers={onlineUsers} />
+        <InfoPanel
+          activeChat={activeChat}
+          setShowInfo={setShowInfo}
+          onlineUsers={onlineUsers}
+        />
       )}
 
       {/* Global Styles */}

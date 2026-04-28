@@ -36,10 +36,12 @@ export function useSpeechToText(options: useSpeechToTextOptions = {}) {
     recognition.maxAlternatives = 1;
 
     shouldListenRef.current = true;
+    let hasErrorInCurrentCycle = false;
 
     recognition.onstart = () => {
       setStatus("listening");
       setError(null);
+      hasErrorInCurrentCycle = false;
     };
 
     recognition.onresult = (event: any) => {
@@ -60,27 +62,41 @@ export function useSpeechToText(options: useSpeechToTextOptions = {}) {
     };
 
     recognition.onerror = (event: any) => {
-      if (event.error === "aborted" || event.error === "no-speech") return;
-      
-      // Ignore network errors in Firefox/Safari if they are just polling timeouts
-      if (event.error !== "network") {
-         const msg = `Error: ${event.error}`;
-         setError(msg);
-         setStatus("error");
-         options.onError?.(msg);
-         shouldListenRef.current = false;
+      if (event.error === "aborted") return;
+      // We do not treat "no-speech" as a hard error unless we specifically want to
+      if (event.error === "no-speech") {
+         hasErrorInCurrentCycle = true;
+         return; 
       }
+      
+      hasErrorInCurrentCycle = true;
+      const msg = event.error === "network" 
+         ? "Browser engine failed to connect. (Firefox/Safari network limit)" 
+         : `Error: ${event.error}`;
+         
+      setError(msg);
+      setStatus("error");
+      options.onError?.(msg);
+      
+      // Stop the auto-restart loop entirely on hard errors (like network)
+      shouldListenRef.current = false;
     };
 
     recognition.onend = () => {
       // Safari and some browsers drop the connection after a period of silence.
-      // If the user hasn't explicitly clicked stop, we restart it automatically.
+      // If the user hasn't explicitly clicked stop AND there was no hard error, we restart.
       if (shouldListenRef.current) {
-        try {
-          recognition.start();
-        } catch (e) {
-           setStatus("idle");
-        }
+        const delay = hasErrorInCurrentCycle ? 1500 : 50;
+        
+        setTimeout(() => {
+          if (shouldListenRef.current) {
+            try {
+              recognition.start();
+            } catch (e) {
+               setStatus("idle");
+            }
+          }
+        }, delay);
       } else {
         setStatus("idle");
       }
