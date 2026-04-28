@@ -3,8 +3,39 @@ import AuthController from "../controllers/authController";
 
 const baseURL = process.env.NEXT_PUBLIC_API_URL;
 
+function normalizeApiBase(url: string | undefined): string | undefined {
+  if (typeof url !== "string" || !url.trim()) return undefined;
+  const t = url.trim();
+  return t.endsWith("/") ? t : `${t}/`;
+}
+
+const normalizedBaseURL = normalizeApiBase(baseURL);
+
+if (typeof window !== "undefined") {
+  const host = window.location.hostname;
+  const isLocalHost =
+    host === "localhost" || host === "127.0.0.1" || host.endsWith(".local");
+  const isProdPublic = !isLocalHost;
+  const raw = baseURL ?? "";
+  if (isProdPublic) {
+    if (!raw) {
+      console.error(
+        "[Chat admin] Set NEXT_PUBLIC_API_URL in Vercel to your deployed ecommerce-backend, e.g. https://your-api.com/api — then redeploy.",
+      );
+    } else if (
+      raw.includes("localhost") ||
+      raw.includes("127.0.0.1") ||
+      raw.startsWith("http://localhost")
+    ) {
+      console.error(
+        "[Chat admin] NEXT_PUBLIC_API_URL still points at localhost. In Vercel → Environment Variables, set it to your live API (https://…/api), save, and redeploy. Login from Vercel cannot reach your PC’s MongoDB/backend.",
+      );
+    }
+  }
+}
+
 export const apiClient = axios.create({
-  baseURL: baseURL?.endsWith("/") ? baseURL : `${baseURL}/`,
+  baseURL: normalizedBaseURL,
 });
 apiClient.interceptors.request.use(
   (config) => {
